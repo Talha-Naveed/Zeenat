@@ -8,9 +8,10 @@ outside React and normally stay on the compositor.
 
 `npm run check:size` bundles and minifies the React, core, vanilla, aggregate, and
 individual effect entries, then enforces gzip limits across the complete initial
-static dependency graph. Current ceilings are 20 KB for
-the React entry, 19 KB for vanilla, 14 KB for aggregate catalogs, 4.5 KB for core,
-and 4.5 KB for each individual effect.
+static dependency graph. Current ceilings are 26.5 KB for
+the React entry, 25.5 KB for vanilla, 14 KB for effects, 20.5 KB for presets,
+4.5 KB for core, 4.5–7.5 KB for individual effects (reflecting shared widget-skipping
+and attachment support on edge/cord effects).
 
 v0.3 raises the React/vanilla ceilings from 18/16 KB to account for country names,
 aliases, and orientation/lifecycle handling. The optional flag loader table and

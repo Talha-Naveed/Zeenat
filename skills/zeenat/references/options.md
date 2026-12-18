@@ -78,6 +78,14 @@ interface BuntingBaseOptions extends EffectPlacementOptions {
   readonly position?: "top" | "bottom";
   readonly height?: number;
   readonly cableColor?: string;
+  /** Attach to a matching host element selector (or "auto" for top header/nav). */
+  readonly attach?: string;
+  /** Skip UI widgets/objects intersecting the band: true/"auto", a CSS selector, or false. */
+  readonly skipWidgets?: boolean | "auto" | string;
+  /** Horizontal clearance in CSS pixels around each skipped widget. */
+  readonly widgetPadding?: number;
+  /** Minimum empty gap width in CSS pixels required to render a segment. */
+  readonly minSpan?: number;
 }
 
 export interface PennantBuntingOptions extends BuntingBaseOptions {
@@ -99,6 +107,41 @@ export interface FlagBuntingOptions extends BuntingBaseOptions {
 export type BuntingOptions = PennantBuntingOptions | FlagBuntingOptions;
 
 export function bunting(options: BuntingOptions): ZeenatEffect;
+```
+
+## zeenat/effects/christmas-lights
+
+Source: `src/effects/christmas-lights.ts`.
+
+```ts
+export interface ChristmasLightsOptions extends EffectPlacementOptions {
+  /** Bulb colors along the wire. */
+  readonly colors?: readonly string[];
+  /** Hanging bauble ornament colors. */
+  readonly ornamentColors?: readonly string[];
+  /** Wire/cord stroke color. */
+  readonly cableColor?: string;
+  /** Approximate bulb spacing in CSS pixels when count is omitted. */
+  readonly spacing?: number;
+  /** Target total bulb count across the band when spacing is overridden. */
+  readonly count?: number;
+  readonly position?: "top" | "bottom";
+  readonly depth?: number;
+  readonly twinkle?: boolean;
+  readonly sway?: boolean;
+  readonly ornaments?: boolean;
+  readonly stars?: boolean;
+  /** Attach to a matching host element selector (or "auto" for top header/nav). */
+  readonly attach?: string;
+  /** Skip UI widgets/objects intersecting the band. Defaults to "auto". */
+  readonly skipWidgets?: boolean | "auto" | string;
+  /** Horizontal clearance in CSS pixels around each skipped widget. */
+  readonly widgetPadding?: number;
+  /** Minimum empty gap width in CSS pixels required to render a segment. */
+  readonly minSpan?: number;
+}
+
+export function christmasLights(options?: ChristmasLightsOptions): ZeenatEffect;
 ```
 
 ## zeenat/effects/falling-leaves
@@ -218,6 +261,14 @@ export interface StringLightsOptions extends EffectPlacementOptions {
   readonly position?: "top" | "bottom";
   readonly depth?: number;
   readonly twinkle?: boolean;
+  /** Attach to a matching host element selector (or "auto" for top header/nav). */
+  readonly attach?: string;
+  /** Skip UI widgets/objects intersecting the band: true/"auto", a CSS selector, or false. */
+  readonly skipWidgets?: boolean | "auto" | string;
+  /** Horizontal clearance in CSS pixels around each skipped widget. */
+  readonly widgetPadding?: number;
+  /** Minimum empty gap width in CSS pixels required to render a segment. */
+  readonly minSpan?: number;
 }
 
 export function stringLights(options?: StringLightsOptions): ZeenatEffect;
@@ -236,6 +287,21 @@ export interface AutumnPresetOptions {
 export function createAutumnPreset(
   options?: AutumnPresetOptions,
 ): ZeenatPreset<"autumn">;
+```
+
+## zeenat/presets/christmas-lights
+
+Source: `src/presets/christmas-lights.ts`.
+
+```ts
+export interface ChristmasLightsPresetOptions {
+  readonly lights?: ChristmasLightsOptions | false;
+  readonly accents?: SparklesOptions | false;
+}
+
+export function createChristmasLightsPreset(
+  options?: ChristmasLightsPresetOptions,
+): ZeenatPreset<"christmas-lights">;
 ```
 
 ## zeenat/presets/festive-lights

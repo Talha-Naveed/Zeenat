@@ -6,19 +6,29 @@ const CONTENT_SELECTOR =
   'main, article, section, aside, footer, [role="main"], [role="complementary"], [role="contentinfo"], [role="dialog"]';
 const OFFSET_PROPERTY = "--zeenat-navbar-bottom";
 
+export function validateSelector(
+  document: Document,
+  selector: string,
+  errorMessage: string,
+): void {
+  try {
+    if (typeof selector !== "string" || !selector.trim()) throw new Error();
+    document.querySelector(selector);
+  } catch {
+    throw new ZeenatError(errorMessage);
+  }
+}
+
 export function validateNavbar(
   document: Document,
   navbar: string | false,
 ): void {
   if (navbar === false || navbar === "auto") return;
-  try {
-    if (typeof navbar !== "string" || !navbar.trim()) throw new Error();
-    document.querySelector(navbar);
-  } catch {
-    throw new ZeenatError(
-      'navbar must be "auto", false, or a valid CSS selector.',
-    );
-  }
+  validateSelector(
+    document,
+    navbar,
+    'navbar must be "auto", false, or a valid CSS selector.',
+  );
 }
 
 /** Track host geometry without modifying host styles or keeping an idle RAF loop. */

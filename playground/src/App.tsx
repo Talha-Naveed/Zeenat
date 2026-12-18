@@ -14,6 +14,7 @@ import { flagCatalog } from "zeenat/flags";
 import {
   aircraft,
   bunting,
+  christmasLights,
   fallingLeaves,
   fireworks,
   lanterns,
@@ -32,6 +33,7 @@ const PRESET_CHOICES = [
   ["autumn", "Autumn"],
   ["spring", "Spring"],
   ["festive-lights", "Festive Lights"],
+  ["christmas-lights", "Christmas Lights"],
 ] as const;
 
 const EFFECT_PRESETS = {
@@ -39,6 +41,11 @@ const EFFECT_PRESETS = {
     id: "demo-bunting",
     name: "Bunting",
     effects: [bunting({ colors: ["#086972", "#f5f0e1", "#d6a84b"] })],
+  }),
+  "effect-christmas-lights": definePreset({
+    id: "demo-christmas-lights",
+    name: "Christmas Lights",
+    effects: [christmasLights()],
   }),
   "effect-aircraft": definePreset({
     id: "demo-aircraft",

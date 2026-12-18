@@ -13,7 +13,13 @@ describe("SSR safety", () => {
     await expect(import("../src/core")).resolves.toBeDefined();
     await expect(import("../src/flags")).resolves.toBeDefined();
     await expect(import("../src/effects/snow")).resolves.toBeDefined();
+    await expect(
+      import("../src/effects/christmas-lights"),
+    ).resolves.toBeDefined();
     await expect(import("../src/presets/winter")).resolves.toBeDefined();
+    await expect(
+      import("../src/presets/christmas-lights"),
+    ).resolves.toBeDefined();
   });
 
   it("server-renders a stable empty decoration root", async () => {

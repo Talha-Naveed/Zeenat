@@ -36,6 +36,10 @@ export interface EffectContext {
   readonly scheduler: ZeenatScheduler;
   readonly signal: AbortSignal;
   readonly viewport: ViewportSnapshot;
+  /** Optional host element selector passed via top-level Zeenat options. */
+  readonly attach?: string;
+  /** Optional widget-skipping override passed via top-level Zeenat options. */
+  readonly skipWidgets?: boolean | "auto" | string;
   random(): number;
   randomBetween(min: number, max: number): number;
   animate(
@@ -74,7 +78,8 @@ export type BuiltInPresetName =
   | "winter"
   | "autumn"
   | "spring"
-  | "festive-lights";
+  | "festive-lights"
+  | "christmas-lights";
 
 export type ZeenatPresetInput = BuiltInPresetName | ZeenatPreset;
 
@@ -86,6 +91,10 @@ export interface ZeenatOptions {
   orientation?: FlagOrientation;
   /** Keep top bunting below visible navigation. Defaults to "auto"; accepts a CSS selector or false. */
   navbar?: string | false;
+  /** Attach edge/cord effects to a matching host element (or "auto" for detected header/nav) instead of dropping below navbar. */
+  attach?: string;
+  /** Skip widgets/objects intersecting edge/cord effects: true/"auto", a CSS selector, or false. */
+  skipWidgets?: boolean | "auto" | string;
   intensity?: ZeenatIntensity;
   duration?: ZeenatDuration;
   zIndex?: number;

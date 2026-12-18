@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { definePreset } from "../src/core/definitions";
+import { christmasLights } from "../src/effects/christmas-lights";
 import { fallingLeaves } from "../src/effects/falling-leaves";
 import { lanterns } from "../src/effects/lanterns";
 import { petals } from "../src/effects/petals";
@@ -7,7 +8,14 @@ import { snow } from "../src/effects/snow";
 import { stringLights } from "../src/effects/string-lights";
 import { zeenat } from "../src/vanilla";
 
-const effects = [snow(), petals(), lanterns(), stringLights(), fallingLeaves()];
+const effects = [
+  snow(),
+  petals(),
+  lanterns(),
+  stringLights(),
+  christmasLights(),
+  fallingLeaves(),
+];
 
 describe("v0.2 effects", () => {
   it("rejects malformed color configuration before mounting", () => {

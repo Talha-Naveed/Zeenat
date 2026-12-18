@@ -7,20 +7,24 @@ import { resolve } from "node:path";
 const logger = new Console({ stdout, stderr });
 
 const entries = {
-  react: { path: "src/index.ts", gzip: 20_000 },
+  react: { path: "src/index.ts", gzip: 26_500 },
   core: { path: "src/core/index.ts", gzip: 4_500 },
-  vanilla: { path: "src/vanilla/index.ts", gzip: 19_000 },
+  vanilla: { path: "src/vanilla/index.ts", gzip: 25_500 },
   effects: { path: "src/effects/index.ts", gzip: 14_000 },
-  presets: { path: "src/presets/index.ts", gzip: 14_000 },
+  presets: { path: "src/presets/index.ts", gzip: 20_500 },
   aircraft: { path: "src/effects/aircraft.ts", gzip: 4_500 },
-  bunting: { path: "src/effects/bunting.ts", gzip: 4_500 },
+  bunting: { path: "src/effects/bunting.ts", gzip: 7_500 },
+  "christmas-lights": {
+    path: "src/effects/christmas-lights.ts",
+    gzip: 6_500,
+  },
   "falling-leaves": { path: "src/effects/falling-leaves.ts", gzip: 4_500 },
   fireworks: { path: "src/effects/fireworks.ts", gzip: 4_500 },
   lanterns: { path: "src/effects/lanterns.ts", gzip: 4_500 },
   petals: { path: "src/effects/petals.ts", gzip: 4_500 },
   snow: { path: "src/effects/snow.ts", gzip: 4_500 },
   sparkles: { path: "src/effects/sparkles.ts", gzip: 4_500 },
-  "string-lights": { path: "src/effects/string-lights.ts", gzip: 4_500 },
+  "string-lights": { path: "src/effects/string-lights.ts", gzip: 5_500 },
 };
 
 let failed = false;

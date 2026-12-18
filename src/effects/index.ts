@@ -10,6 +10,10 @@ export {
   type FlagBuntingOptions,
   type PennantBuntingOptions,
 } from "./bunting";
+export {
+  christmasLights,
+  type ChristmasLightsOptions,
+} from "./christmas-lights";
 export { fireworks, type FireworksOptions } from "./fireworks";
 export { fallingLeaves, type FallingLeavesOptions } from "./falling-leaves";
 export { lanterns, type LanternsOptions } from "./lanterns";
