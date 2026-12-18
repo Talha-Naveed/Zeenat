@@ -5,6 +5,7 @@ import type { CountryFlag, FlagOrientation } from "zeenat";
 import {
   aircraft,
   bunting,
+  christmasLights,
   fallingLeaves,
   fireworks,
   lanterns,
@@ -22,6 +23,7 @@ import type {
 
 const effects: Readonly<Record<string, ZeenatEffect>> = {
   "classic-bunting": bunting({ colors: ["#0f766e", "#f8fafc", "#f59e0b"] }),
+  "christmas-lights-effect": christmasLights(),
   aircraft: aircraft(),
   sparkles: sparkles({
     colors: ["#f59e0b", "#38bdf8", "#ffffff"],
@@ -60,6 +62,8 @@ function Decoration({
   flag,
   orientation,
   navbar,
+  attach,
+  skipWidgets,
 }: {
   readonly scene: string;
   readonly motion: ZeenatMotionMode;
@@ -68,6 +72,8 @@ function Decoration({
   readonly flag: CountryFlag;
   readonly orientation: FlagOrientation;
   readonly navbar: string | false;
+  readonly attach: string | undefined;
+  readonly skipWidgets: boolean | "auto" | string | undefined;
 }) {
   const common = {
     ref: decorationRef,
@@ -76,6 +82,8 @@ function Decoration({
     seed: 12345,
     debug: true,
     navbar,
+    ...(attach === undefined ? {} : { attach }),
+    ...(skipWidgets === undefined ? {} : { skipWidgets }),
   };
   const effect = effects[scene];
   return effect ? (
@@ -152,6 +160,14 @@ function App() {
             query.get("navbar") === "false"
               ? false
               : (query.get("navbar") ?? "auto")
+          }
+          attach={query.get("attach") ?? undefined}
+          skipWidgets={
+            query.get("skipWidgets") === "false"
+              ? false
+              : query.get("skipWidgets") === "true"
+                ? true
+                : (query.get("skipWidgets") ?? undefined)
           }
           flag={(query.get("flag") ?? "pakistan") as CountryFlag}
           orientation={

@@ -71,6 +71,11 @@
       "import": "./dist/effects/bunting.js",
       "require": "./dist/effects/bunting.cjs"
     },
+    "./effects/christmas-lights": {
+      "types": "./dist/effects/christmas-lights.d.ts",
+      "import": "./dist/effects/christmas-lights.js",
+      "require": "./dist/effects/christmas-lights.cjs"
+    },
     "./effects/falling-leaves": {
       "types": "./dist/effects/falling-leaves.d.ts",
       "import": "./dist/effects/falling-leaves.js",
@@ -115,6 +120,11 @@
       "types": "./dist/presets/autumn.d.ts",
       "import": "./dist/presets/autumn.js",
       "require": "./dist/presets/autumn.cjs"
+    },
+    "./presets/christmas-lights": {
+      "types": "./dist/presets/christmas-lights.d.ts",
+      "import": "./dist/presets/christmas-lights.js",
+      "require": "./dist/presets/christmas-lights.cjs"
     },
     "./presets/festive-lights": {
       "types": "./dist/presets/festive-lights.d.ts",

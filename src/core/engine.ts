@@ -22,7 +22,7 @@ import { resolvePreset } from "../presets/registry";
 import { EffectRuntimeScope } from "./effect-scope";
 import { RuntimeScheduler } from "./scheduler";
 import { parseSchedule } from "./schedule";
-import { observeNavbar, validateNavbar } from "./navbar";
+import { observeNavbar, validateNavbar, validateSelector } from "./navbar";
 
 const MAX_TIMER_DELAY = 2_147_483_647;
 
@@ -52,6 +52,8 @@ export class SceneEngine {
   private readonly duration: number | "infinite";
   private readonly zIndex: number;
   private readonly navbar: string | false;
+  private readonly attach: string | undefined;
+  private readonly skipWidgets: boolean | "auto" | string | undefined;
   private navbarCleanup: CleanupFunction | undefined;
   private readonly respectReducedMotion: boolean;
   private readonly motionMode: ZeenatMotionMode;
@@ -98,6 +100,22 @@ export class SceneEngine {
     this.zIndex = options.zIndex ?? 1000;
     this.navbar = options.navbar ?? "auto";
     validateNavbar(this.document, this.navbar);
+    this.attach = options.attach;
+    if (this.attach !== undefined && this.attach !== "auto") {
+      validateSelector(
+        this.document,
+        this.attach,
+        'attach must be "auto" or a valid CSS selector.',
+      );
+    }
+    this.skipWidgets = options.skipWidgets;
+    if (typeof this.skipWidgets === "string" && this.skipWidgets !== "auto") {
+      validateSelector(
+        this.document,
+        this.skipWidgets,
+        'skipWidgets must be a boolean, "auto", or a valid CSS selector.',
+      );
+    }
     if (!Number.isFinite(this.zIndex)) {
       throw new ZeenatError("zIndex must be a finite number.");
     }
@@ -369,6 +387,10 @@ export class SceneEngine {
         scheduler: scope.scheduler,
         signal: scope.controller.signal,
         viewport: this.viewport,
+        ...(this.attach === undefined ? {} : { attach: this.attach }),
+        ...(this.skipWidgets === undefined
+          ? {}
+          : { skipWidgets: this.skipWidgets }),
         random: () => random.next(),
         randomBetween: (min, max) => random.between(min, max),
         animate: (element, keyframes, options) =>
@@ -408,6 +430,7 @@ export class SceneEngine {
     });
 
     if (
+      this.attach === undefined &&
       this.navbar !== false &&
       this.effectScopes.some(
         (scope) => scope.layer.dataset.zeenatEffect === "bunting",

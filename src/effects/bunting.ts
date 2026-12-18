@@ -3,6 +3,11 @@ import { applyStyles, createSvgElement } from "../shared/dom";
 import { ZeenatError } from "../shared/errors";
 import { scaleEffectCount } from "../shared/intensity";
 import type { ViewportSnapshot, ZeenatEffect } from "../shared/types";
+import {
+  observeAttachedBand,
+  validateAttachedBandOptions,
+  type AttachedBandLayout,
+} from "./internal/attached-band";
 import { colorAt, requireColors, type EffectPlacementOptions } from "./utils";
 
 export interface BuntingFlagRenderContext {
@@ -31,6 +36,14 @@ interface BuntingBaseOptions extends EffectPlacementOptions {
   readonly position?: "top" | "bottom";
   readonly height?: number;
   readonly cableColor?: string;
+  /** Attach to a matching host element selector (or "auto" for top header/nav). */
+  readonly attach?: string;
+  /** Skip UI widgets/objects intersecting the band: true/"auto", a CSS selector, or false. */
+  readonly skipWidgets?: boolean | "auto" | string;
+  /** Horizontal clearance in CSS pixels around each skipped widget. */
+  readonly widgetPadding?: number;
+  /** Minimum empty gap width in CSS pixels required to render a segment. */
+  readonly minSpan?: number;
 }
 
 export interface PennantBuntingOptions extends BuntingBaseOptions {
@@ -85,6 +98,7 @@ export function bunting(options: BuntingOptions): ZeenatEffect {
   const colors = flags
     ? undefined
     : requireColors("bunting", options.colors ?? []);
+  validateAttachedBandOptions("bunting", options);
 
   return defineEffect({
     id: "bunting",
@@ -103,6 +117,9 @@ export function bunting(options: BuntingOptions): ZeenatEffect {
         6,
       );
 
+      const attach = options.attach ?? context.attach;
+      const skipWidgets = options.skipWidgets ?? context.skipWidgets ?? false;
+
       svg.setAttribute("preserveAspectRatio", "none");
       svg.setAttribute("focusable", "false");
       svg.dataset.zeenatBuntingKind = flags ? "flags" : "pennants";
@@ -120,20 +137,23 @@ export function bunting(options: BuntingOptions): ZeenatEffect {
       const symbols = flags
         ? createFlagSymbols(document, svg, flags, context.signal)
         : [];
-      const cable = createSvgElement(document, "path");
-      cable.dataset.zeenatBuntingCable = "";
-      cable.setAttribute("fill", "none");
-      cable.setAttribute(
-        "stroke",
-        options.cableColor ?? "rgba(30, 35, 40, 0.68)",
-      );
-      cable.setAttribute("stroke-width", "2");
-      cable.setAttribute("stroke-linecap", "round");
-      cable.setAttribute("vector-effect", "non-scaling-stroke");
-      svg.append(cable);
-
-      const items: BuntingItem[] = [];
-      for (let index = 0; index < count; index += 1) {
+      const cableStroke = options.cableColor ?? "rgba(30, 35, 40, 0.68)";
+      const createCable = (d: string) => {
+        const cable = createSvgElement(document, "path");
+        cable.dataset.zeenatBuntingCable = "";
+        cable.setAttribute("d", d);
+        cable.setAttribute("fill", "none");
+        cable.setAttribute("stroke", cableStroke);
+        cable.setAttribute("stroke-width", "2");
+        cable.setAttribute("stroke-linecap", "round");
+        cable.setAttribute("vector-effect", "non-scaling-stroke");
+        return cable;
+      };
+      const createItem = (
+        parent: SVGElement,
+        index: number,
+        anims?: Animation[],
+      ): BuntingItem => {
         const anchor = createSvgElement(document, "g");
         anchor.dataset.zeenatBuntingAnchor = String(index);
         const sway = createSvgElement(document, "g");
@@ -145,12 +165,16 @@ export function bunting(options: BuntingOptions): ZeenatEffect {
         const artwork = flag
           ? createFlagUse(document, symbols[index % symbols.length]!, flag)
           : createSvgElement(document, "path");
+        if (colors) {
+          artwork.setAttribute("fill", colorAt(colors, index));
+          artwork.setAttribute("stroke", "rgba(0, 0, 0, 0.08)");
+          artwork.setAttribute("stroke-width", "0.8");
+        }
         sway.append(artwork);
-        svg.append(anchor);
-        items.push({ anchor, artwork, ...(flag ? { flag } : {}) });
+        parent.append(anchor);
 
         if (context.motion === "full") {
-          context.animate(
+          const anim = context.animate(
             sway,
             [
               { transform: "rotate(-1.4deg) scaleX(0.985)" },
@@ -164,91 +188,225 @@ export function bunting(options: BuntingOptions): ZeenatEffect {
               iterations: Infinity,
             },
           );
+          if (anim && anims) anims.push(anim);
         }
+        return { anchor, artwork, ...(flag ? { flag } : {}) };
+      };
+
+      if (attach === undefined && skipWidgets === false) {
+        const cable = createCable("");
+        svg.append(cable);
+        const items: BuntingItem[] = [];
+        for (let index = 0; index < count; index += 1) {
+          items.push(createItem(svg, index));
+        }
+
+        const layout = (viewport: ViewportSnapshot) => {
+          const width = Math.max(1, viewport.width);
+          svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+          cable.setAttribute(
+            "d",
+            `M ${-CABLE_EDGE_OVERFLOW} ${CABLE_START_Y} Q ${width / 2} ${CABLE_CONTROL_Y} ${width + CABLE_EDGE_OVERFLOW} ${CABLE_START_Y}`,
+          );
+
+          const usableWidth = Math.max(0, width - ITEM_EDGE_PADDING * 2);
+          const spacing = usableWidth / Math.max(1, count - 1);
+          const maxItemWidth = viewport.isSmall ? 46 : 76;
+          const itemWidth = Math.max(
+            18,
+            Math.min(maxItemWidth, spacing * 0.86),
+          );
+
+          items.forEach((item, index) => {
+            const progress = count === 1 ? 0.5 : index / (count - 1);
+            const x = ITEM_EDGE_PADDING + progress * usableWidth;
+            applyItemLayout(
+              item,
+              pointOnCable(x, width),
+              itemWidth,
+              height,
+              orientation,
+              viewport.isSmall,
+              options.shape,
+            );
+          });
+        };
+
+        layout(context.viewport);
+        context.onResize(layout);
+        context.layer.append(svg);
+        return;
       }
 
-      const layout = (viewport: ViewportSnapshot) => {
-        const width = Math.max(1, viewport.width);
-        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-        cable.setAttribute(
-          "d",
-          `M ${-CABLE_EDGE_OVERFLOW} ${CABLE_START_Y} Q ${width / 2} ${CABLE_CONTROL_Y} ${width + CABLE_EDGE_OVERFLOW} ${CABLE_START_Y}`,
+      const content = createSvgElement(document, "g");
+      svg.append(content);
+      context.layer.append(svg);
+
+      const activeAnimations: Animation[] = [];
+      const clearAnimations = () => {
+        for (const anim of activeAnimations.splice(0)) anim.cancel();
+      };
+
+      const render = (band: AttachedBandLayout) => {
+        clearAnimations();
+        content.replaceChildren();
+        if (!band.visible || band.spans.length === 0) {
+          svg.style.display = "none";
+          svg.dataset.zeenatBandSpans = "0";
+          return;
+        }
+        svg.style.display = "block";
+        svg.dataset.zeenatBandSpans = String(band.spans.length);
+        svg.setAttribute("viewBox", `0 0 ${band.width} ${height}`);
+        applyStyles(svg, {
+          left: `${band.left}px`,
+          top: `${band.top}px`,
+          bottom: "auto",
+          width: `${band.width}px`,
+          height: `${height}px`,
+        });
+
+        const totalSpanWidth = band.spans.reduce(
+          (sum, span) => sum + (span.end - span.start),
+          0,
         );
+        let globalIndex = 0;
 
-        const usableWidth = Math.max(0, width - ITEM_EDGE_PADDING * 2);
-        const spacing = usableWidth / Math.max(1, count - 1);
-        const maxItemWidth = viewport.isSmall ? 46 : 76;
-        const itemWidth = Math.max(18, Math.min(maxItemWidth, spacing * 0.86));
+        band.spans.forEach((span, spanIndex) => {
+          const spanWidth = span.end - span.start;
+          const spanGroup = createSvgElement(document, "g");
+          spanGroup.dataset.zeenatSpan = String(spanIndex);
+          spanGroup.dataset.zeenatSpanStart = String(Math.round(span.start));
+          spanGroup.dataset.zeenatSpanEnd = String(Math.round(span.end));
 
-        items.forEach((item, index) => {
-          const progress = count === 1 ? 0.5 : index / (count - 1);
-          const x = ITEM_EDGE_PADDING + progress * usableWidth;
-          const point = pointOnCable(x, width);
-          item.anchor.setAttribute(
-            "transform",
-            `translate(${point.x} ${point.y}) rotate(${point.angle})`,
+          const startX =
+            span.start <= 2 ? span.start - CABLE_EDGE_OVERFLOW : span.start;
+          const endX =
+            span.end >= band.width - 2
+              ? span.end + CABLE_EDGE_OVERFLOW
+              : span.end;
+          const controlX = (startX + endX) / 2;
+          const sag = Math.min(
+            CABLE_CONTROL_Y - CABLE_START_Y,
+            Math.max(20, spanWidth * 0.14),
           );
-          item.anchor.dataset.zeenatAnchorX = point.x.toFixed(3);
-          item.anchor.dataset.zeenatAnchorY = point.y.toFixed(3);
+          const controlY = CABLE_START_Y + sag;
+          spanGroup.append(
+            createCable(
+              `M ${startX} ${CABLE_START_Y} Q ${controlX} ${controlY} ${endX} ${CABLE_START_Y}`,
+            ),
+          );
 
-          if (item.flag) {
-            const vertical = orientation === "vertical";
-            const ratio = vertical
-              ? 1 / item.flag.aspectRatio
-              : item.flag.aspectRatio;
-            // Fit portrait flags into the same decoration band on small screens.
-            const displayedWidth = Math.min(
+          const spanCount = Math.max(
+            2,
+            Math.round((count * spanWidth) / Math.max(1, totalSpanWidth)),
+          );
+          const edgePad = Math.min(ITEM_EDGE_PADDING, spanWidth * 0.14);
+          const usableWidth = Math.max(0, spanWidth - edgePad * 2);
+          const spacing = usableWidth / Math.max(1, spanCount - 1);
+          const maxItemWidth = context.viewport.isSmall ? 46 : 76;
+          const itemWidth = Math.max(
+            18,
+            Math.min(maxItemWidth, spacing * 0.86),
+          );
+
+          for (let i = 0; i < spanCount; i += 1) {
+            const item = createItem(spanGroup, globalIndex++, activeAnimations);
+            const progress = spanCount === 1 ? 0.5 : i / (spanCount - 1);
+            const x = span.start + edgePad + progress * usableWidth;
+            applyItemLayout(
+              item,
+              pointOnSpanCable(x, startX, controlX, endX, controlY),
               itemWidth,
-              Math.max(12, height - CABLE_LOWEST_Y - 8) * ratio,
+              height,
+              orientation,
+              context.viewport.isSmall,
+              options.shape,
             );
-            const displayedHeight = displayedWidth / ratio;
-            item.artwork.setAttribute(
-              "x",
-              vertical ? "0" : String(-displayedWidth / 2),
-            );
-            item.artwork.setAttribute(
-              "y",
-              vertical ? "0" : String(-FLAG_OVERLAP),
-            );
-            item.artwork.setAttribute(
-              "width",
-              String(vertical ? displayedHeight : displayedWidth),
-            );
-            item.artwork.setAttribute(
-              "height",
-              String(vertical ? displayedWidth : displayedHeight),
-            );
-            item.artwork.setAttribute(
-              "transform",
-              vertical
-                ? `translate(${displayedWidth / 2} ${-FLAG_OVERLAP}) rotate(90)`
-                : "translate(0 0)",
-            );
-          } else {
-            const halfWidth = itemWidth / 2;
-            const tipY = viewport.isSmall ? 35 : 44;
-            const path =
-              options.shape === "swallowtail"
-                ? `M ${-halfWidth} ${-FLAG_OVERLAP} L ${halfWidth} ${-FLAG_OVERLAP} L ${halfWidth * 0.82} ${tipY} L 0 ${tipY - 9} L ${-halfWidth * 0.82} ${tipY} Z`
-                : `M ${-halfWidth} ${-FLAG_OVERLAP} L ${halfWidth} ${-FLAG_OVERLAP} L 0 ${tipY} Z`;
-            item.artwork.setAttribute("d", path);
           }
+          content.append(spanGroup);
         });
       };
 
-      if (colors) {
-        items.forEach((item, index) => {
-          item.artwork.setAttribute("fill", colorAt(colors, index));
-          item.artwork.setAttribute("stroke", "rgba(0, 0, 0, 0.08)");
-          item.artwork.setAttribute("stroke-width", "0.8");
-        });
-      }
+      const stopBand = observeAttachedBand(
+        context,
+        {
+          position,
+          depth: height,
+          ...(attach === undefined ? {} : { attach }),
+          skipWidgets,
+          ...(options.widgetPadding === undefined
+            ? {}
+            : { widgetPadding: options.widgetPadding }),
+          ...(options.minSpan === undefined
+            ? {}
+            : { minSpan: options.minSpan }),
+          followNavbar: position === "top" && attach === undefined,
+        },
+        render,
+      );
 
-      layout(context.viewport);
-      context.onResize(layout);
-      context.layer.append(svg);
+      return () => {
+        stopBand();
+        clearAnimations();
+      };
     },
   });
+}
+
+function applyItemLayout(
+  item: BuntingItem,
+  point: CablePoint,
+  itemWidth: number,
+  height: number,
+  orientation: FlagOrientation,
+  isSmall: boolean,
+  shape: PennantBuntingOptions["shape"],
+): void {
+  item.anchor.setAttribute(
+    "transform",
+    `translate(${point.x} ${point.y}) rotate(${point.angle})`,
+  );
+  item.anchor.dataset.zeenatAnchorX = point.x.toFixed(3);
+  item.anchor.dataset.zeenatAnchorY = point.y.toFixed(3);
+
+  if (item.flag) {
+    const vertical = orientation === "vertical";
+    const ratio = vertical ? 1 / item.flag.aspectRatio : item.flag.aspectRatio;
+    // Fit portrait flags into the same decoration band on small screens.
+    const displayedWidth = Math.min(
+      itemWidth,
+      Math.max(12, height - CABLE_LOWEST_Y - 8) * ratio,
+    );
+    const displayedHeight = displayedWidth / ratio;
+    item.artwork.setAttribute(
+      "x",
+      vertical ? "0" : String(-displayedWidth / 2),
+    );
+    item.artwork.setAttribute("y", vertical ? "0" : String(-FLAG_OVERLAP));
+    item.artwork.setAttribute(
+      "width",
+      String(vertical ? displayedHeight : displayedWidth),
+    );
+    item.artwork.setAttribute(
+      "height",
+      String(vertical ? displayedWidth : displayedHeight),
+    );
+    item.artwork.setAttribute(
+      "transform",
+      vertical
+        ? `translate(${displayedWidth / 2} ${-FLAG_OVERLAP}) rotate(90)`
+        : "translate(0 0)",
+    );
+  } else {
+    const halfWidth = itemWidth / 2;
+    const tipY = isSmall ? 35 : 44;
+    const path =
+      shape === "swallowtail"
+        ? `M ${-halfWidth} ${-FLAG_OVERLAP} L ${halfWidth} ${-FLAG_OVERLAP} L ${halfWidth * 0.82} ${tipY} L 0 ${tipY - 9} L ${-halfWidth * 0.82} ${tipY} Z`
+        : `M ${-halfWidth} ${-FLAG_OVERLAP} L ${halfWidth} ${-FLAG_OVERLAP} L 0 ${tipY} Z`;
+    item.artwork.setAttribute("d", path);
+  }
 }
 
 function normalizeFlags(
@@ -338,21 +496,34 @@ function createUniqueSymbolId(document: Document, flagId: string): string {
 }
 
 function pointOnCable(x: number, viewportWidth: number): CablePoint {
-  const startX = -CABLE_EDGE_OVERFLOW;
-  const controlX = viewportWidth / 2;
-  const endX = viewportWidth + CABLE_EDGE_OVERFLOW;
-  const t = Math.max(0, Math.min(1, (x - startX) / (endX - startX)));
+  return pointOnSpanCable(
+    x,
+    -CABLE_EDGE_OVERFLOW,
+    viewportWidth / 2,
+    viewportWidth + CABLE_EDGE_OVERFLOW,
+    CABLE_CONTROL_Y,
+  );
+}
+
+function pointOnSpanCable(
+  x: number,
+  startX: number,
+  controlX: number,
+  endX: number,
+  controlY: number,
+): CablePoint {
+  const t = Math.max(0, Math.min(1, (x - startX) / Math.max(1, endX - startX)));
   const inverse = 1 - t;
   const cableX =
     inverse * inverse * startX + 2 * inverse * t * controlX + t * t * endX;
   const cableY =
     inverse * inverse * CABLE_START_Y +
-    2 * inverse * t * CABLE_CONTROL_Y +
+    2 * inverse * t * controlY +
     t * t * CABLE_START_Y;
   const dx = 2 * inverse * (controlX - startX) + 2 * t * (endX - controlX);
   const dy =
-    2 * inverse * (CABLE_CONTROL_Y - CABLE_START_Y) +
-    2 * t * (CABLE_START_Y - CABLE_CONTROL_Y);
+    2 * inverse * (controlY - CABLE_START_Y) +
+    2 * t * (CABLE_START_Y - controlY);
 
   return {
     x: cableX,

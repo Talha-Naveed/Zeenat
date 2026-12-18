@@ -18,6 +18,7 @@ describe("preset definitions", () => {
     expect(resolvePreset("autumn").effects).toHaveLength(2);
     expect(resolvePreset("spring").effects).toHaveLength(2);
     expect(resolvePreset("festive-lights").effects).toHaveLength(3);
+    expect(resolvePreset("christmas-lights").effects).toHaveLength(2);
   });
 
   it("supports typed preset customization without a universal option bag", () => {

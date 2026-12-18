@@ -28,6 +28,17 @@
       "effectIds": ["falling-leaves", "sparkles"]
     },
     {
+      "id": "christmas-lights",
+      "name": "Christmas Lights",
+      "description": "Warm Christmas light bunting with glowing stars, glossy baubles, and widget-skipping placement.",
+      "tags": ["christmas", "lights", "bunting", "holiday"],
+      "occasion": "Christmas",
+      "author": "Zeenat.js contributors",
+      "importPath": "zeenat/presets/christmas-lights",
+      "factories": ["createChristmasLightsPreset"],
+      "effectIds": ["sparkles", "christmas-lights"]
+    },
+    {
       "id": "festive-lights",
       "name": "Festive Lights",
       "description": "Warm string lights, neutral lantern forms, and subtle gold accents.",
@@ -100,6 +111,10 @@
   "effects": [
     { "importPath": "zeenat/effects/aircraft", "factories": ["aircraft"] },
     { "importPath": "zeenat/effects/bunting", "factories": ["bunting"] },
+    {
+      "importPath": "zeenat/effects/christmas-lights",
+      "factories": ["christmasLights"]
+    },
     {
       "importPath": "zeenat/effects/falling-leaves",
       "factories": ["fallingLeaves"]

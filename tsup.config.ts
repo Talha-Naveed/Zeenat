@@ -9,6 +9,7 @@ export default defineConfig({
     "effects/index": "src/effects/index.ts",
     "effects/aircraft": "src/effects/aircraft.ts",
     "effects/bunting": "src/effects/bunting.ts",
+    "effects/christmas-lights": "src/effects/christmas-lights.ts",
     "effects/falling-leaves": "src/effects/falling-leaves.ts",
     "effects/fireworks": "src/effects/fireworks.ts",
     "effects/lanterns": "src/effects/lanterns.ts",
@@ -18,6 +19,7 @@ export default defineConfig({
     "effects/string-lights": "src/effects/string-lights.ts",
     "presets/index": "src/presets/index.ts",
     "presets/autumn": "src/presets/autumn.ts",
+    "presets/christmas-lights": "src/presets/christmas-lights.ts",
     "presets/festive-lights": "src/presets/festive-lights.ts",
     "presets/pakistan-defence-day": "src/presets/pakistan-defence-day.ts",
     "presets/pakistan-independence-day":

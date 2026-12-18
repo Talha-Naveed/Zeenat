@@ -26,6 +26,7 @@ export const Zeenat = forwardRef<ZeenatHandle, ZeenatProps>(
     const {
       activeFrom,
       activeUntil,
+      attach,
       className,
       debug,
       duration,
@@ -38,6 +39,7 @@ export const Zeenat = forwardRef<ZeenatHandle, ZeenatProps>(
       preset,
       respectReducedMotion,
       seed,
+      skipWidgets,
       zIndex,
     } = props;
     const rootRef = useRef<HTMLDivElement>(null);
@@ -80,6 +82,7 @@ export const Zeenat = forwardRef<ZeenatHandle, ZeenatProps>(
         ...(orientation === undefined ? {} : { orientation }),
         ...(activeFrom === undefined ? {} : { activeFrom }),
         ...(activeUntil === undefined ? {} : { activeUntil }),
+        ...(attach === undefined ? {} : { attach }),
         ...(className === undefined ? {} : { className }),
         ...(duration === undefined ? {} : { duration }),
         ...(debug === undefined ? {} : { debug }),
@@ -89,6 +92,7 @@ export const Zeenat = forwardRef<ZeenatHandle, ZeenatProps>(
         ...(navbar === undefined ? {} : { navbar }),
         ...(respectReducedMotion === undefined ? {} : { respectReducedMotion }),
         ...(seed === undefined ? {} : { seed }),
+        ...(skipWidgets === undefined ? {} : { skipWidgets }),
         ...(zIndex === undefined ? {} : { zIndex }),
       });
       controllerRef.current = engine.mount();
@@ -99,6 +103,7 @@ export const Zeenat = forwardRef<ZeenatHandle, ZeenatProps>(
     }, [
       activeFrom,
       activeUntil,
+      attach,
       className,
       duration,
       debug,
@@ -111,6 +116,7 @@ export const Zeenat = forwardRef<ZeenatHandle, ZeenatProps>(
       preset,
       respectReducedMotion,
       seed,
+      skipWidgets,
       zIndex,
     ]);
 

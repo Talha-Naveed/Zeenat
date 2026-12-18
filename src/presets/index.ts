@@ -15,6 +15,11 @@ export {
 export { createBuntingPreset, type BuntingPresetOptions } from "./bunting";
 export { autumn, createAutumnPreset, type AutumnPresetOptions } from "./autumn";
 export {
+  christmasLightsPreset,
+  createChristmasLightsPreset,
+  type ChristmasLightsPresetOptions,
+} from "./christmas-lights";
+export {
   createFestiveLightsPreset,
   festiveLights,
   type FestiveLightsPresetOptions,

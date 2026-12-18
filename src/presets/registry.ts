@@ -20,6 +20,7 @@ import {
 } from "./us-independence-day";
 import { createBuntingPreset } from "./bunting";
 import { autumn } from "./autumn";
+import { christmasLightsPreset } from "./christmas-lights";
 import { festiveLights } from "./festive-lights";
 import { spring } from "./spring";
 import { winter } from "./winter";
@@ -34,6 +35,7 @@ export const builtInPresets: Readonly<
   autumn,
   spring,
   "festive-lights": festiveLights,
+  "christmas-lights": christmasLightsPreset,
 });
 
 export function resolvePreset(

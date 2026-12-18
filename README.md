@@ -145,6 +145,7 @@ presets; bottom bunting and other effects retain their positions.
 | `autumn`                    | Falling leaves and amber accents                                   | Sparse static leaves and accents  |
 | `spring`                    | Drifting petals and soft sparkles                                  | Sparse static petals and accents  |
 | `festive-lights`            | Generic lanterns, string lights, gold accents                      | Static lanterns and lights        |
+| `christmas-lights`          | Warm fairy lights, hanging stars, baubles, widget-skipping bunting | Static lights, stars, and baubles |
 
 Effects and Pakistan/US flag geometry are original CSS/SVG. Other flag artwork is
 adapted from the MIT-licensed [country-flag-icons](https://github.com/catamphetamine/country-flag-icons)
@@ -154,17 +155,18 @@ See [asset attribution](THIRD_PARTY_NOTICES.md).
 
 ## Reusable effects
 
-| Factory         | Strategy                                            | Default layer |
-| --------------- | --------------------------------------------------- | ------------- |
-| `bunting`       | Responsive SVG cable with country flags or pennants | `top`         |
-| `aircraft`      | Original SVG silhouette with WAAPI flyover          | `foreground`  |
-| `sparkles`      | Bounded CSS geometry with WAAPI shimmer             | `ambient`     |
-| `fireworks`     | Small DOM bursts with transform animation           | `background`  |
-| `snow`          | Bounded CSS flakes with fall/drift animation        | `ambient`     |
-| `petals`        | CSS petal forms with drift and rotation             | `ambient`     |
-| `fallingLeaves` | CSS leaf forms with vein detail                     | `ambient`     |
-| `lanterns`      | Generic inline SVG lanterns with optional sway      | `top`         |
-| `stringLights`  | Responsive SVG cable/bulbs with optional twinkle    | `top`         |
+| Factory           | Strategy                                                         | Default layer |
+| ----------------- | ---------------------------------------------------------------- | ------------- |
+| `bunting`         | Responsive SVG cable with country flags or pennants              | `top`         |
+| `aircraft`        | Original SVG silhouette with WAAPI flyover                       | `foreground`  |
+| `sparkles`        | Bounded CSS geometry with WAAPI shimmer                          | `ambient`     |
+| `fireworks`       | Small DOM bursts with transform animation                        | `background`  |
+| `snow`            | Bounded CSS flakes with fall/drift animation                     | `ambient`     |
+| `petals`          | CSS petal forms with drift and rotation                          | `ambient`     |
+| `fallingLeaves`   | CSS leaf forms with vein detail                                  | `ambient`     |
+| `lanterns`        | Generic inline SVG lanterns with optional sway                   | `top`         |
+| `stringLights`    | Responsive SVG cable/bulbs with optional twinkle                 | `top`         |
+| `christmasLights` | Christmas light bunting with stars, baubles, and widget skipping | `top`         |
 
 Use the aggregate entry or the smallest explicit subpath:
 
@@ -219,6 +221,8 @@ type ZeenatProps = {
   flag?: CountryFlag; // required for preset="bunting"; invalid on other presets
   orientation?: "horizontal" | "vertical"; // horizontal; flag-bunting presets only
   navbar?: string | false; // "auto"; CSS selector override or false to opt out
+  attach?: string; // CSS selector or "auto" to align edge effects onto a bar
+  skipWidgets?: boolean | "auto" | string; // skip widgets/objects intersecting edge effects
   intensity?: "low" | "medium" | "high"; // medium
   duration?: number | "infinite"; // infinite
   zIndex?: number; // 1000

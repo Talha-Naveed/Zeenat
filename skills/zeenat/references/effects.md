@@ -16,6 +16,7 @@ Zeenat 0.3.2. [catalog.json](catalog.json) is generated from the built package;
 | Autumn                    | `autumn`                    | Falling leaves, sparkles                                |
 | Spring/floral drift       | `spring`                    | Petals, sparkles                                        |
 | General festive lighting  | `festive-lights`            | Lanterns, string lights, sparkles                       |
+| Christmas light bunting   | `christmas-lights`          | Warm fairy bulbs, hanging stars, baubles, sparkles      |
 
 Use flags alone for a restrained national decoration. For an occasion without a
 built-in preset, compose existing effects and describe it as a custom preset.
@@ -28,17 +29,18 @@ Import each factory from `zeenat/effects/<subpath>` or the `zeenat/effects` aggr
 Factories return effects; pass them in `definePreset({ id, name, effects })` or
 React's `ZeenatScene` `effects` prop. They are not React components.
 
-| Factory         | Subpath          | Required options        | Default layer | Reduced motion        |
-| --------------- | ---------------- | ----------------------- | ------------- | --------------------- |
-| `bunting`       | `bunting`        | `flags` **or** `colors` | `top`         | Static bunting        |
-| `aircraft`      | `aircraft`       | None                    | `foreground`  | Absent                |
-| `sparkles`      | `sparkles`       | `colors`                | `ambient`     | Sparse static accents |
-| `fireworks`     | `fireworks`      | `colors`                | `background`  | Absent                |
-| `snow`          | `snow`           | None                    | `ambient`     | Sparse static flakes  |
-| `petals`        | `petals`         | None                    | `ambient`     | Sparse static petals  |
-| `fallingLeaves` | `falling-leaves` | None                    | `ambient`     | Sparse static leaves  |
-| `lanterns`      | `lanterns`       | None                    | `top`         | Static lanterns       |
-| `stringLights`  | `string-lights`  | None                    | `top`         | Static lights         |
+| Factory           | Subpath            | Required options        | Default layer | Reduced motion          |
+| ----------------- | ------------------ | ----------------------- | ------------- | ----------------------- |
+| `bunting`         | `bunting`          | `flags` **or** `colors` | `top`         | Static bunting          |
+| `aircraft`        | `aircraft`         | None                    | `foreground`  | Absent                  |
+| `sparkles`        | `sparkles`         | `colors`                | `ambient`     | Sparse static accents   |
+| `fireworks`       | `fireworks`        | `colors`                | `background`  | Absent                  |
+| `snow`            | `snow`             | None                    | `ambient`     | Sparse static flakes    |
+| `petals`          | `petals`           | None                    | `ambient`     | Sparse static petals    |
+| `fallingLeaves`   | `falling-leaves`   | None                    | `ambient`     | Sparse static leaves    |
+| `lanterns`        | `lanterns`         | None                    | `top`         | Static lanterns         |
+| `stringLights`    | `string-lights`    | None                    | `top`         | Static lights           |
+| `christmasLights` | `christmas-lights` | None                    | `top`         | Static lights & baubles |
 
 Colors are nonempty arrays of CSS color strings. Use modest positive counts;
 the library scales counts but does not impose a universal maximum on caller
