@@ -14,7 +14,7 @@ expressed with those building blocks. Preserve the host application's design.
 
 1. Inspect the host framework, package manifest/lockfile, existing decoration
    mounts, header, and client/server boundaries. Install `zeenat` with the host's
-   package manager if absent. These references describe **0.3.2**; check the
+   package manager if absent. These references describe **0.3.3**; check the
    installed declarations before using them with another version.
 2. Select from [effects and presets](references/effects.md). Do not infer an API
    from a holiday name. For exact factory options, search the generated

@@ -2,7 +2,19 @@
 
 All notable changes follow [Semantic Versioning](https://semver.org/).
 
-## 0.3.2 - Unreleased
+## 0.3.3 - 2026-12-19
+
+### Added
+
+- `christmasLights` effect (`zeenat/effects/christmas-lights`) and
+  `christmas-lights` preset (`zeenat/presets/christmas-lights`) with warm
+  curved wire, glowing fairy bulbs, hanging 4-point sparkle stars, and glossy
+  baubles.
+- Attached-band and widget-skipping placement (`attach` and `skipWidgets`)
+  across `christmasLights`, `stringLights`, `bunting`, and top-level
+  `ZeenatOptions`, skipping widgets in between and narrow inter-object gaps.
+
+## 0.3.2 - 2026-09-27
 
 ### Added
 

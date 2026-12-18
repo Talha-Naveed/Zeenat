@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "library": "zeenat",
-  "libraryVersion": "0.3.2",
+  "libraryVersion": "0.3.3",
   "description": "Discovery metadata, not a serialized scene or configuration schema. Bunting metadata uses the example factory options shown.",
   "presets": [
     {

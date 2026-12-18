@@ -1,6 +1,6 @@
 # Generated factory options
 
-Generated for Zeenat 0.3.2 by `npm run skill:generate`. Do not edit.
+Generated for Zeenat 0.3.3 by `npm run skill:generate`. Do not edit.
 Read only the section for the chosen effect/preset. Signatures omit implementation;
 optional arguments correspond to factory defaults. Imports are listed by heading.
 Referenced shared types such as `ZeenatEffect`, `ZeenatPreset`, and `ZeenatLayer`

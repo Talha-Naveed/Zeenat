@@ -1,7 +1,7 @@
 # Choosing effects and presets
 
 Source: `src/presets/registry.ts`, `src/presets/*.ts`, `src/effects/*.ts` in
-Zeenat 0.3.2. [catalog.json](catalog.json) is generated from the built package;
+Zeenat 0.3.3. [catalog.json](catalog.json) is generated from the built package;
 [options.md](options.md) is generated from its source declarations.
 
 ## Presets
